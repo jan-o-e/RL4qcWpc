@@ -36,8 +36,9 @@ from rl_working.envs.single_stirap_env import SimpleStirap
 from rl_working.envs.multistep_stirap_env import MultiStirap
 from rl_working.envs.single_rydberg_two_photon_env import RydbergTwoEnv
 from rl_working.envs.single_transmon_reset_env import TransmonResetEnv
+from rl_working.envs.double_fd_raman import DoubleFDRaman
 
-from rl_working.env_configs.configs import get_plot_elem_names, get_simple_stirap_params, get_multi_stirap_params, get_rydberg_cz_params, get_rydberg_two_params, get_transmon_reset_params
+from rl_working.env_configs.configs import get_plot_elem_names, get_simple_stirap_params, get_multi_stirap_params, get_rydberg_cz_params, get_rydberg_two_params, get_transmon_reset_params, get_double_fd_raman_params
 import matplotlib.pyplot as plt
 import argparse
 
@@ -59,6 +60,7 @@ envs_class_dict = {
     "rydberg": RydbergEnv,
     "rydberg_two": RydbergTwoEnv,
     "transmon_reset": TransmonResetEnv,
+    "double_fd_raman": DoubleFDRaman,
 }
 
 
@@ -582,6 +584,7 @@ if __name__ == "__main__":
             "rydberg",
             "rydberg_two",
             "transmon_reset",
+            "double_fd_raman",
         ],
         default="simple_stirap",
         help="Environment to run",
@@ -643,6 +646,20 @@ if __name__ == "__main__":
         help="Value for final state [0] parameter in simple_stirap",
     )
 
+    #DOUBLE FD RAMAN PARAMS
+    parser.add_argument(
+        "--omega_scaling",
+        type=float,
+        default=1.5,
+        help="Value for omega scaling parameter in double_fd_raman",
+    )
+    parser.add_argument(
+        "--t_total",
+        type=float,
+        default=0.125,
+        help="Total time for the pulse in double_fd_raman",
+    )
+
     #GENERAL PULSE PARAMS
     parser.add_argument(
         "--area_pen_ss",
@@ -661,6 +678,18 @@ if __name__ == "__main__":
         type=float,
         default=0.001,
         help="Value for smoothness penalty in simple_stirap",
+    )
+    parser.add_argument(
+        "--smoothness_pen_amp",
+        type=float,
+        default=1,
+        help="Value for smoothness penalty for amplitude in double_fd_raman",
+    )
+    parser.add_argument(
+        "--smoothness_pen_det",
+        type=float,
+        default=0.1,
+        help="Value for smoothness penalty for detuning in double_fd_raman",
     )
 
     parser.add_argument(
@@ -758,6 +787,19 @@ if __name__ == "__main__":
         help="Penalty for exceeding the maximum number of steps",
     )
 
+    parser.add_argument(
+        "--gaussian_noise_amp_sigma",
+        type=float,
+        default=0.0,
+        help="Standard deviation for the Gaussian noise in amplitude",
+    )
+    parser.add_argument(
+        "--gaussian_noise_phase_sigma",
+        type=float,
+        default=0.0,
+        help="Standard deviation for the Gaussian noise in phase/detuning",
+    )
+
     args = parser.parse_args()
 
     assert args.num_envs % args.num_minibatches == 0
@@ -818,6 +860,9 @@ if __name__ == "__main__":
     elif config["ENV_NAME"] == "transmon_reset":
         config["ENV_PARAMS"] = get_transmon_reset_params(args)
         print(config["ENV_PARAMS"])
+
+    elif config["ENV_NAME"] == "double_fd_raman":
+        config["ENV_PARAMS"] = get_double_fd_raman_params(args)
 
     else:
         raise ValueError("Environment not recognized")

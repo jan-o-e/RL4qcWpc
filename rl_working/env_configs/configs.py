@@ -1,3 +1,5 @@
+import jax.numpy as jnp
+
 def get_plot_elem_names(env_name):
     env_to_elem_names = {
         "simple_stirap": [
@@ -35,6 +37,14 @@ def get_plot_elem_names(env_name):
             "amp",
             "noise-amp",
             "noise-freq",
+        ],
+        "double_fd_raman": [
+            "env-s-real",
+            "env-s-phase",
+            "env-p-real",
+            "env-p-phase",
+            "noise-pump",
+            "noise-stokes",
         ],
     }
 
@@ -166,4 +176,51 @@ def get_transmon_reset_params(args):
         "max_deviation": 0.2,
         "max_steps": args.mxstep_solver,
         "gauss_std":args.kernel_std_amp,
+    }
+
+
+ATOM_ARGS = {
+    "det_zeeman_1": 0.0,
+    "det_zeeman_2": 0.0,
+    "det_zeeman_3": -2 * 0.07 - 0.046666666666624224,
+    "det_zeeman_4": 2 * 0.07 - 0.046666666666624224,
+    "det_centre": -100000,
+    "effective_omega_1_scaling": 2809.925897004044,
+    "effective_omega_2_scaling": 2809.925897004044,
+    "effective_omega_3_scaling": 6882.491372335378,
+    "effective_omega_4_scaling":2809.925897004044,
+}
+
+def get_double_fd_raman_params(args):
+    return {
+        "omega_scaling": args.omega_scaling,
+        "delta_1":-623187.329720983/(2*jnp.pi),
+        "delta_2": -623187.329720983/(2*jnp.pi),
+        "delta_3":-628317.3578567012/(2*jnp.pi),
+        "delta_4":-628319.1171485872/(2*jnp.pi),
+        "effective_omega_scaling_1":ATOM_ARGS["effective_omega_1_scaling"],
+        "effective_omega_scaling_2":ATOM_ARGS["effective_omega_2_scaling"],
+        "effective_omega_scaling_3":ATOM_ARGS["effective_omega_3_scaling"],
+        "effective_omega_scaling_4":ATOM_ARGS["effective_omega_4_scaling"],
+        "det_centre":ATOM_ARGS["det_centre"],
+        "mxstep": args.mxstep_solver,
+        "t_total": args.t_total,
+        "fid_factor": 3.0,
+        "pulse_area_penalty": args.area_pen_ss,
+        "smoothness_calc_amp": args.smoothness_calc_amp,
+        "smoothness_calc_det": args.smoothness_calc_det,
+        "convolution_std_amp": args.kernel_std_amp,
+        "convolution_std_freq": args.kernel_std_amp,
+        "smoothness_cutoff_freq": args.smoothness_cutoff_freq,
+        "smoothness_penalty_env": args.smoothness_pen_amp,
+        "smoothness_penalty_det": args.smoothness_pen_det,
+        'mx_step_penalty': args.mx_step_penalty,
+        "fixed_endpoints": 1,
+        "gaussian_kernel_window_length": [50, 25],
+        "initial_state": [1, 0, 0, -1],
+        "final_state": [0, 1, -1,0 ],
+        "n_action_steps": 50,
+        "dim": 4,
+        "noise": args.noise,
+        "gaussian_noise_scaling": [args.gaussian_noise_amp_sigma,args.gaussian_noise_phase_sigma],
     }
